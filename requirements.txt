@@ -1,0 +1,41 @@
+# Core deep learning
+torch>=2.0.0
+torchvision>=0.15.0
+torchdiffeq>=0.2.3
+
+# Medical imaging I/O
+nibabel>=5.0.0
+pydicom>=2.3.0
+h5py>=3.8.0
+
+# Medical imaging transforms & utilities
+monai>=1.2.0
+
+# Scientific computing
+numpy>=1.24.0
+scipy>=1.10.0
+scikit-learn>=1.2.0
+
+# Optimal Transport
+pot>=0.9.0
+
+# Configuration
+pyyaml>=6.0
+omegaconf>=2.3.0
+
+# Visualization
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Logging
+tensorboard>=2.12.0
+wandb>=0.15.0
+tqdm>=4.65.0
+
+# Testing
+pytest>=7.3.0
+pytest-cov>=4.1.0
+
+# Notebook (optional)
+jupyter>=1.0.0
+ipywidgets>=8.0.0

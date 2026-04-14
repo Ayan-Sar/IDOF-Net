@@ -1,0 +1,29 @@
+# ============================================================
+# FastMRI+ Zero-Shot Evaluation Configuration
+# ============================================================
+# Inherits from: configs/default.yaml
+# Role: Zero-Shot Test (Novel Organ, Novel Pathology)
+
+_base_: "default.yaml"
+
+model:
+  d_a: 1                          # Single-channel knee MRI
+
+data:
+  dataset: "fastmri"
+  root_dir: "data/FastMRI+"
+  volume_size: [128, 128, 128]
+  augmentation:
+    enabled: false                 # No augmentation at test time
+
+evaluation:
+  k_shot: 1                       # 1-shot for zero-shot
+  metrics: ["dice", "hd95", "assd"]
+  pretrained_checkpoint: "checkpoints/brats_base_best.pth"
+
+transport:
+  n_adaptation_steps: 10
+  adaptation_lr: 0.01
+
+logging:
+  experiment_name: "fastmri_zeroshot_eval"

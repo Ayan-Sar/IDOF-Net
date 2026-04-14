@@ -1,0 +1,35 @@
+# ============================================================
+# LIDC-IDRI Zero-Shot Evaluation Configuration
+# ============================================================
+# Inherits from: configs/default.yaml
+# Role: Fine-grained Zero-Shot Test
+
+_base_: "default.yaml"
+
+model:
+  d_a: 1                          # Single-channel lung CT
+
+data:
+  dataset: "lidc"
+  root_dir: "data/LIDC-IDRI"
+  min_consensus: 3                 # At least 3 radiologist annotations
+  window_center: -600.0            # Lung window
+  window_width: 1500.0
+  volume_size: [128, 128, 128]
+  augmentation:
+    enabled: false
+
+evaluation:
+  k_shot: 1
+  metrics: ["dice", "hd95", "assd"]
+  pretrained_checkpoint: "checkpoints/brats_base_best.pth"
+
+transport:
+  n_adaptation_steps: 10
+  adaptation_lr: 0.01
+
+severity:
+  evaluate: true                   # Also compute severity scores
+
+logging:
+  experiment_name: "lidc_zeroshot_eval"

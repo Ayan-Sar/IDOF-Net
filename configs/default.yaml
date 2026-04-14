@@ -1,0 +1,92 @@
+# ============================================================
+# IDOF-Net: Default Configuration
+# ============================================================
+# All dataset-specific configs inherit from this file.
+# Override individual values in dataset-specific YAML files.
+
+# ----- Model Architecture -----
+model:
+  d_a: 4                         # Input channels (T1, T1c, T2, FLAIR for BraTS)
+  d_v: 64                        # Lifted function space dimension
+  d_u: 1                         # Output channels (binary segmentation)
+  num_eigenfunctions: 256         # Laplace-Beltrami spectral modes K
+  spatial_shape: [128, 128, 128]  # Domain discretization
+  rbf_bandwidth: 0.1              # Gaussian RBF initial bandwidth
+  num_rbf_centers: null           # null = use all grid points
+  num_spectral_layers: 4          # Spectral operator layers in flow block
+  ode_method: "dopri5"            # ODE solver (dopri5, euler, rk4, midpoint)
+  pseudo_time_T: 1.0              # Integration endpoint
+  ode_rtol: 1.0e-5                # Relative tolerance
+  ode_atol: 1.0e-5                # Absolute tolerance
+  use_adjoint: true               # Adjoint method for memory-efficient backprop
+  dropout: 0.1                    # Output head dropout
+
+# ----- Measure Transport -----
+transport:
+  n_adaptation_steps: 10          # Gradient descent steps on support set
+  adaptation_lr: 0.01             # Adaptation learning rate
+  regularization_lambda: 0.01     # Regularization weight λ for R(G_θ)
+  prior_weight: 0.1               # Prior constraint weight
+  use_prior_constraint: true      # Enable prior log-prob penalty
+
+# ----- Training -----
+training:
+  batch_size: 2                   # Batch size (limited by 3D volume memory)
+  lr: 1.0e-4                      # Base learning rate
+  weight_decay: 1.0e-5            # L2 regularization
+  epochs: 200                     # Total training epochs
+  alpha_spectral_reg: 0.1         # Weight α for spectral regularization
+  optimizer: "adamw"              # Optimizer (adam, adamw, sgd)
+  scheduler: "cosine"             # LR scheduler (cosine, step, plateau)
+  warmup_epochs: 5                # Linear warmup epochs
+  gradient_clip: 1.0              # Gradient clipping max norm
+  use_amp: true                   # Automatic mixed precision
+  save_interval: 10               # Checkpoint save interval (epochs)
+  val_interval: 5                 # Validation interval (epochs)
+
+# ----- Episodic Meta-Learning -----
+episodes:
+  n_episodes_per_epoch: 100       # Episodes per training epoch
+  k_shot: 5                       # Support set size (training)
+  q_query: 10                     # Query set size (training)
+  disjoint: true                  # Disjoint support/query sets
+
+# ----- Data -----
+data:
+  volume_size: [128, 128, 128]    # Target volume size after resampling
+  num_workers: 4                  # DataLoader workers
+  pin_memory: true                # Pin memory for GPU transfer
+  normalise: true                 # Z-score normalisation
+  augmentation:
+    enabled: true
+    rotation_range: [15.0, 15.0, 15.0]
+    scale_range: [0.9, 1.1]
+    translation_range: 0.05
+
+# ----- Evaluation -----
+evaluation:
+  k_shot: 1                       # Support set size for zero-shot eval
+  metrics:
+    - dice
+    - hd95
+    - assd
+  bootstrap_ci: true              # Compute bootstrap confidence intervals
+  n_bootstrap: 1000               # Bootstrap resamples
+
+# ----- Severity Scoring -----
+severity:
+  learnable_weights: true
+  temperature: 1.0
+
+# ----- Logging -----
+logging:
+  use_tensorboard: true
+  use_wandb: false
+  wandb_project: "IDOF-Net"
+  log_interval: 10                # Log every N steps
+
+# ----- Environment -----
+environment:
+  seed: 42
+  deterministic: true
+  device: "cuda"                  # cuda or cpu

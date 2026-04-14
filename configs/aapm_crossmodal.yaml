@@ -1,0 +1,33 @@
+# ============================================================
+# AAPM-Mayo LDCT Cross-Modality Evaluation Configuration
+# ============================================================
+# Inherits from: configs/default.yaml
+# Role: Cross-Modality Test (MRI → CT)
+
+_base_: "default.yaml"
+
+model:
+  d_a: 1                          # Single-channel CT
+
+data:
+  dataset: "aapm"
+  root_dir: "data/AAPM-LDCT"
+  dose_level: "low_dose"
+  use_dicom: true
+  window_center: 40.0
+  window_width: 400.0
+  volume_size: [128, 128, 128]
+  augmentation:
+    enabled: false
+
+evaluation:
+  k_shot: 1
+  metrics: ["dice", "hd95", "assd"]
+  pretrained_checkpoint: "checkpoints/brats_base_best.pth"
+
+transport:
+  n_adaptation_steps: 15          # More steps for cross-modality
+  adaptation_lr: 0.005
+
+logging:
+  experiment_name: "aapm_crossmodal_eval"

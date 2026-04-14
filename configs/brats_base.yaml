@@ -1,0 +1,31 @@
+# ============================================================
+# BraTS 2021 Base Training Configuration
+# ============================================================
+# Inherits from: configs/default.yaml
+# Role: Base training set for learning operator prior
+
+_base_: "default.yaml"
+
+model:
+  d_a: 4                          # T1, T1c, T2, FLAIR
+
+data:
+  dataset: "brats"
+  root_dir: "data/BraTS2021"
+  modalities: ["t1", "t1ce", "t2", "flair"]
+  merge_labels: true               # Binary: tumor vs background
+  train_ratio: 0.8
+  volume_size: [128, 128, 128]
+
+training:
+  epochs: 200
+  batch_size: 2
+  lr: 1.0e-4
+
+episodes:
+  n_episodes_per_epoch: 100
+  k_shot: 5
+  q_query: 10
+
+logging:
+  experiment_name: "brats_base_training"
